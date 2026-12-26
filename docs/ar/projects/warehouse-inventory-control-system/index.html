@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تطوير المخزن: من سجلات Excel متفرقة لنظام مخزون منضبط | عبدالله أحمد</title>
+<meta name="description" content="إعادة بناء تتبع المخزون في High Art على Google Sheets و Apps Script: أكواد أصناف موحدة، أرصدة بتتحسب من الحركات، تنبيهات تلقائية للأصناف الراكدة، داشبورد للإدارة، وضوابط على السجلات.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://abdullahahmedgta.github.io/ar/projects/warehouse-inventory-control-system/">
+<link rel="alternate" hreflang="ar" href="https://abdullahahmedgta.github.io/ar/projects/warehouse-inventory-control-system/">
+<link rel="alternate" hreflang="en" href="https://abdullahahmedgta.github.io/projects/warehouse-inventory-control-system/">
+<link rel="alternate" hreflang="x-default" href="https://abdullahahmedgta.github.io/projects/warehouse-inventory-control-system/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="عبدالله أحمد">
+<meta property="og:title" content="تطوير المخزن: من سجلات Excel متفرقة لنظام مخزون منضبط | عبدالله أحمد">
+<meta property="og:description" content="إعادة بناء تتبع المخزون في High Art على Google Sheets و Apps Script: أكواد أصناف موحدة، أرصدة بتتحسب من الحركات، تنبيهات تلقائية للأصناف الراكدة، داشبورد للإدارة، وضوابط على السجلات.">
+<meta property="og:url" content="https://abdullahahmedgta.github.io/ar/projects/warehouse-inventory-control-system/">
+<meta property="og:image" content="https://abdullahahmedgta.github.io/assets/img/inventory-control-tower-og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ar_EG">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="تطوير المخزن: من سجلات Excel متفرقة لنظام مخزون منضبط | عبدالله أحمد">
+<meta name="twitter:description" content="إعادة بناء تتبع المخزون في High Art على Google Sheets و Apps Script: أكواد أصناف موحدة، أرصدة بتتحسب من الحركات، تنبيهات تلقائية للأصناف الراكدة، داشبورد للإدارة، وضوابط على السجلات.">
+<meta name="twitter:image" content="https://abdullahahmedgta.github.io/assets/img/inventory-control-tower-og.jpg">
+<meta name="theme-color" content="#0f5f5a">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/assets/css/site.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "CreativeWork", "name": "تطوير المخزن: من سجلات Excel متفرقة لنظام مخزون منضبط", "description": "إعادة بناء تتبع المخزون في High Art على Google Sheets و Apps Script: أكواد أصناف موحدة، أرصدة بتتحسب من الحركات، تنبيهات تلقائية للأصناف الراكدة، داشبورد للإدارة، وضوابط على السجلات.", "inLanguage": "ar", "dateCreated": "2026", "url": "https://abdullahahmedgta.github.io/ar/projects/warehouse-inventory-control-system/", "keywords": "Google Sheets, Google Apps Script, Data validation", "author": {"@type": "Person", "name": "Abdullah Ahmed", "url": "https://abdullahahmedgta.github.io/"}}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "عبدالله أحمد", "item": "https://abdullahahmedgta.github.io/ar/"}, {"@type": "ListItem", "position": 2, "name": "تطوير المخزن: من سجلات Excel متفرقة لنظام مخزون منضبط", "item": "https://abdullahahmedgta.github.io/ar/projects/warehouse-inventory-control-system/"}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">انتقل للمحتوى</a><header class="site-header"><div class="wrap bar">
+<a class="brand" href="/ar/"><span class="brand-mark" aria-hidden="true"></span>عبدالله أحمد</a>
+<nav aria-label="القائمة الرئيسية"><ul><li><a href="/ar/#projects">دراسات الحالة</a></li><li><a href="/ar/#about">عني</a></li><li><a href="/ar/#services">الخدمات</a></li><li><a href="/ar/#contact">تواصل</a></li>
+<li><a class="lang" href="/projects/warehouse-inventory-control-system/" hreflang="en" lang="en">English</a></li>
+</ul></nav></div></header>
+<main id="main" class="case">
+<header class="case-head"><div class="wrap">
+<p class="crumbs"><a href="/ar/#projects"><span aria-hidden="true">→</span> كل دراسات الحالة</a></p>
+<p class="badges"><span class="badge real">شغل حقيقي</span></p>
+<h1>تطوير المخزن: من سجلات Excel متفرقة لنظام مخزون منضبط</h1>
+<p class="lead">إعادة بناء تتبع المخزون في High Art على Google Sheets و Apps Script: أكواد أصناف موحدة، أرصدة بتتحسب من الحركات، تنبيهات تلقائية للأصناف الراكدة، داشبورد للإدارة، وضوابط على السجلات.</p>
+<p class="note">شغل حقيقي متوصف بشكل عام. بيانات الشركة وقوائم الأصناف والكميات وصور النظام سرية ومش معروضة.</p>
+<ul class="metrics"><li><span class="num">يومين ← ساعة</span><span class="lbl">وقت تجهيز تقرير المخزون الشهري</span></li><li><span class="num">لحظي</span><span class="lbl">أرصدة مخزون لحظية محسوبة من الحركات</span></li><li><span class="num">أكتر من 60 يوم</span><span class="lbl">من غير حركة = تنبيه صنف راكد</span></li><li><span class="num">أكتر من 120 يوم</span><span class="lbl">من غير حركة = ركود حرج</span></li></ul>
+</div></header>
+<div class="wrap"><figure class="flow-fig"><ol class="flow" aria-label="طبقات النظام (رسم عام من غير بيانات الشركة)"><li><strong>1. التوحيد</strong><span>هيكل كود واحد: فئة، فئة فرعية، رقم. وقواعد التحقق بتمنع الأكواد الغلط.</span></li><li><strong>2. التتبع</strong><span>الاستلام والصرف والتحويل والمرتجع حركات متراجعة بتحدّث الرصيد.</span></li><li><strong>3. التنبيه</strong><span>Apps Script بيحسب الأيام من آخر حركة ويطلّع الأصناف الراكدة.</span></li><li><strong>4. التقارير</strong><span>داشبورد واحد: الأرصدة، اتجاهات الحركة، الاستثناءات، والفئات.</span></li><li><strong>5. الرقابة</strong><span>جرد ومطابقة دورية، وبعدها السجلات المتراجعة بتتقفل، وأي تصحيح بيتم بقيد تسوية.</span></li></ol><figcaption>طبقات النظام (رسم عام من غير بيانات الشركة)</figcaption></figure></div>
+<div class="wrap case-grid"><article class="case-body"><section class="case-sec" id="problem"><h2>السياق والمشكلة</h2><p>لما استلمت عمليات المخزن، كانت الحركات بتتسجل على Excel. مكانش فيه أرصدة لحظية، ولا رؤية مركزية للمخازن ومواقع المشاريع، ولا ضوابط موحدة، فمعرفة الرصيد الصح كانت بتاخد مجهود يدوي كبير.</p><p>الصنف الواحد ممكن يتسجل بأكتر من اسم حسب مين اللي بيدخله، وده كان بيعمل تكرار في الأصناف ويبطّأ الجرد. وتطبيق ERP مكانش منطقي قبل ما العملية نفسها تتظبط.</p></section><section class="case-sec" id="objective"><h2>الهدف</h2><ul><li>إن الإدارة يبقى عندها رصيد واحد موثوق لكل صنف وموقع، بيتحدث مع كل حركة.</li><li>اكتشاف المخزون الواقف قبل ما يبقى ميت، وإن كل رصيد يبقى وراه سجل يتراجع.</li></ul></section><section class="case-sec" id="approach"><h2>المنهجية</h2><ol class="steps"><li>بدأت بالبيانات: كود صنف هرمي (فئة، فئة فرعية، رقم) متفروض بقواعد تحقق.</li><li>بدّلت الأرصدة اللي بتتكتب يدوي بسجل حركات: استلام، صرف، تحويل، ومرتجع.</li><li>عملت أتمتة لحساب الركود والتنبيهات بـ Apps Script، وبعدين داشبورد فوق بيانات نضيفة.</li><li>ضفت ضوابط: جرد ومطابقة دورية، قفل السجلات بعد مراجعتها، والتصحيح بقيود تسوية بس.</li></ol></section><section class="case-sec" id="findings"><h2>أهم النتائج</h2><ul><li>توحيد هيكل الأكواد قلّل تكرار الأصناف وسهّل الاستلام والصرف والجرد.</li><li>تسجيل كل حركة كحركة متراجعة خلّى أرصدة النظام ماشية مع المخزون الفعلي من غير تعديل يدوي للأرصدة.</li><li>تقسيم الأصناف حسب الركود (نشط، أكتر من 60 يوم، أكتر من 120 يوم) خلّى الإدارة تشوف بدري المخزون الواقف اللي حابس رأس مال.</li><li>داشبورد واحد بدّل التقارير اللي كانت بتتعمل يدوي للأرصدة واتجاهات الحركة والاستثناءات: تقرير المخزون الشهري كان بياخد يومين شغل، وبقى بياخد ساعة.</li></ul></section><section class="case-sec" id="recs"><h2>التوصيات</h2><ul><li>ظبّط العمليات والبيانات قبل ما تشتري ERP. نظام على الشيتات ممكن يبقى الجسر اللي يخلّي الانتقال بعدين أرخص وأسهل.</li><li>طابق المخزون الفعلي مع أرصدة النظام على فترات ثابتة، وبعدها اقفل السجلات المتراجعة. وأي تصحيح يتم بقيد تسوية، مش تعديل في السجل القديم.</li></ul></section><section class="case-sec" id="value"><h2>القيمة للشغل</h2><ul class="value-list"><li>قرارات الشراء والمواقع بقت مبنية على أرصدة حالية، مش ملف الشهر اللي فات.</li><li>المخزون الواقف بيظهر كرأس مال لازم يتحرك، وده بيربط المخزن بالمالية.</li><li>أساس نضيف وموحد بيسهّل الانتقال لـ ERP بعدين.</li></ul></section><section class="case-sec" id="stack"><h2>الأدوات والتقنيات</h2><ul class="stack"><li><strong dir="ltr">Google Sheets</strong><span>ملف الأصناف وسجل الحركات والأرصدة اللحظية، متشاركين أونلاين.</span></li><li><strong dir="ltr">Google Apps Script</strong><span>حساب مدة الركود وتنبيهات الأصناف الراكدة وتقرير مركزي، بيتحدّثوا مع كل حركة جديدة.</span></li><li><strong dir="ltr">Data validation</strong><span>بيفرض شكل الكود وبيمنع الأكواد الغلط والرصيد بالسالب.</span></li></ul></section><section class="case-sec" id="lessons"><h2>الدروس المستفادة</h2><ul><li>الأتمتة من غير هيكل بتسرّع الفوضى بس. هيكل الأكواد كان لازم ييجي قبل أي داشبورد.</li><li>التكنولوجيا بتسرّع العملية، والضوابط بتخلّي البيانات موثوقة، والناس هي اللي بتحوّلها لقرارات.</li></ul></section></article><aside class="glance" aria-labelledby="glance-h"><h2 id="glance-h">نظرة سريعة</h2><dl>
+<div><dt>النوع</dt><dd>شغل حقيقي</dd></div>
+<div><dt>التاريخ</dt><dd><time datetime="2026">2026</time></dd></div>
+<div><dt>البيانات</dt><dd>سرية (مش معروضة)</dd></div>
+<div><dt>الأدوات</dt><dd><ul class="tools" aria-label="الأدوات"><li>Google Sheets</li><li>Google Apps Script</li><li>Data validation</li></ul></dd></div></dl></aside></div>
+
+<section id="contact" class="section contact"><div class="wrap contact-inner">
+<div><h2>خلينا نتكلم عن مخزونك أو بياناتك</h2><p class="lead">متاح لوظائف المخزون والمخازن وتحليل البيانات، ومشاريع فري لانس، وشغل عن بعد. أسرع طريقة توصلّي هي واتساب.</p></div>
+<ul class="contact-list">
+<li><a class="btn" href="https://wa.me/201063011337" rel="noopener">واتساب <span dir="ltr">01063011337</span></a></li>
+<li><a class="btn ghost" href="mailto:30abdullahahmed30@gmail.com">إيميل <span dir="ltr">30abdullahahmed30@gmail.com</span></a></li>
+<li><a class="btn ghost" href="https://www.linkedin.com/in/abdullah-ahmed-5b60b0270" rel="noopener me">LinkedIn</a></li>
+<li><a class="btn ghost" href="https://github.com/AbdullahAhmedGTA" rel="noopener me">GitHub</a></li>
+</ul></div></section>
+</main><footer class="site-footer"><div class="wrap"><p>© 2026 عبدالله أحمد · موقع ثابت من غير أي تتبع.</p></div></footer>
+</body></html>

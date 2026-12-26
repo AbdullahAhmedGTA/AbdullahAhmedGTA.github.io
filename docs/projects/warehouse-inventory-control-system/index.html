@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Warehouse transformation: from scattered Excel records to a controlled inventory system | Abdullah Ahmed</title>
+<meta name="description" content="Rebuilt warehouse inventory tracking at High Art in Google Sheets and Apps Script: standard SKUs, stock balances driven by transactions, automatic slow-moving alerts, a management dashboard, and record controls.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://abdullahahmedgta.github.io/projects/warehouse-inventory-control-system/">
+<link rel="alternate" hreflang="en" href="https://abdullahahmedgta.github.io/projects/warehouse-inventory-control-system/">
+<link rel="alternate" hreflang="ar" href="https://abdullahahmedgta.github.io/ar/projects/warehouse-inventory-control-system/">
+<link rel="alternate" hreflang="x-default" href="https://abdullahahmedgta.github.io/projects/warehouse-inventory-control-system/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Abdullah Ahmed">
+<meta property="og:title" content="Warehouse transformation: from scattered Excel records to a controlled inventory system | Abdullah Ahmed">
+<meta property="og:description" content="Rebuilt warehouse inventory tracking at High Art in Google Sheets and Apps Script: standard SKUs, stock balances driven by transactions, automatic slow-moving alerts, a management dashboard, and record controls.">
+<meta property="og:url" content="https://abdullahahmedgta.github.io/projects/warehouse-inventory-control-system/">
+<meta property="og:image" content="https://abdullahahmedgta.github.io/assets/img/inventory-control-tower-og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Warehouse transformation: from scattered Excel records to a controlled inventory system | Abdullah Ahmed">
+<meta name="twitter:description" content="Rebuilt warehouse inventory tracking at High Art in Google Sheets and Apps Script: standard SKUs, stock balances driven by transactions, automatic slow-moving alerts, a management dashboard, and record controls.">
+<meta name="twitter:image" content="https://abdullahahmedgta.github.io/assets/img/inventory-control-tower-og.jpg">
+<meta name="theme-color" content="#0f5f5a">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/assets/css/site.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "CreativeWork", "name": "Warehouse transformation: from scattered Excel records to a controlled inventory system", "description": "Rebuilt warehouse inventory tracking at High Art in Google Sheets and Apps Script: standard SKUs, stock balances driven by transactions, automatic slow-moving alerts, a management dashboard, and record controls.", "inLanguage": "en", "dateCreated": "2026", "url": "https://abdullahahmedgta.github.io/projects/warehouse-inventory-control-system/", "keywords": "Google Sheets, Google Apps Script, Data validation", "author": {"@type": "Person", "name": "Abdullah Ahmed", "url": "https://abdullahahmedgta.github.io/"}}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Abdullah Ahmed", "item": "https://abdullahahmedgta.github.io/"}, {"@type": "ListItem", "position": 2, "name": "Warehouse transformation: from scattered Excel records to a controlled inventory system", "item": "https://abdullahahmedgta.github.io/projects/warehouse-inventory-control-system/"}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a><header class="site-header"><div class="wrap bar">
+<a class="brand" href="/"><span class="brand-mark" aria-hidden="true"></span>Abdullah Ahmed</a>
+<nav aria-label="Main"><ul><li><a href="/#projects">Case studies</a></li><li><a href="/#about">About</a></li><li><a href="/#services">Services</a></li><li><a href="/#contact">Contact</a></li>
+<li><a class="lang" href="/ar/projects/warehouse-inventory-control-system/" hreflang="ar" lang="ar">العربية</a></li>
+</ul></nav></div></header>
+<main id="main" class="case">
+<header class="case-head"><div class="wrap">
+<p class="crumbs"><a href="/#projects"><span aria-hidden="true">←</span> All case studies</a></p>
+<p class="badges"><span class="badge real">Real work</span></p>
+<h1>Warehouse transformation: from scattered Excel records to a controlled inventory system</h1>
+<p class="lead">Rebuilt warehouse inventory tracking at High Art in Google Sheets and Apps Script: standard SKUs, stock balances driven by transactions, automatic slow-moving alerts, a management dashboard, and record controls.</p>
+<p class="note">Real work, described at a high level. Company data, item lists, quantities and screenshots of the system are confidential and not shown.</p>
+<ul class="metrics"><li><span class="num">2 days → 1 hour</span><span class="lbl">to prepare the monthly stock report</span></li><li><span class="num">Real-time</span><span class="lbl">stock balances, calculated from transactions</span></li><li><span class="num">&gt; 60 days</span><span class="lbl">no movement = slow-moving alert</span></li><li><span class="num">&gt; 120 days</span><span class="lbl">no movement = critical aging</span></li></ul>
+</div></header>
+<div class="wrap"><figure class="flow-fig"><ol class="flow" aria-label="How the system is layered (generic diagram, no company data)"><li><strong>1. Standardize</strong><span>One SKU structure: category, sub-category, number. Validation blocks bad codes.</span></li><li><strong>2. Track</strong><span>Receipts, issues, transfers and returns are validated transactions that update balances.</span></li><li><strong>3. Alert</strong><span>Apps Script calculates days since last movement and flags aging items.</span></li><li><strong>4. Report</strong><span>One dashboard: balances, movement trends, exceptions, categories.</span></li><li><strong>5. Control</strong><span>Periodic reconciliation, then reviewed records are locked; fixes go through adjustments.</span></li></ol><figcaption>How the system is layered (generic diagram, no company data)</figcaption></figure></div>
+<div class="wrap case-grid"><article class="case-body"><section class="case-sec" id="problem"><h2>Context &amp; problem</h2><p>When I took over warehouse operations, stock movements were recorded in Excel. There were no real-time balances, no central view across warehouses and project sites, and no standard controls, so getting an accurate stock position took a lot of manual work.</p><p>The same item could be recorded under different names depending on who entered it, which created duplicate records and slow cycle counts. An ERP was not realistic before the process itself was standardized.</p></section><section class="case-sec" id="objective"><h2>Objective</h2><ul><li>Give management one reliable stock figure per item and location, updated as movements happen.</li><li>Catch idle stock before it becomes dead stock, and make every balance traceable.</li></ul></section><section class="case-sec" id="approach"><h2>Methodology</h2><ol class="steps"><li>Fixed the data first: a hierarchical SKU code (category, sub-category, number) enforced by validation.</li><li>Replaced typed-in balances with a transaction log: receipts, issues, transfers and returns.</li><li>Automated aging and alerts with Apps Script, then built a dashboard on top of clean data.</li><li>Added controls: periodic reconciliation, locked reviewed records, corrections through adjustments only.</li></ol></section><section class="case-sec" id="findings"><h2>Key findings</h2><ul><li>A standard SKU structure reduced duplicate item records and made receiving, dispatch and cycle counts simpler.</li><li>Recording every movement as a validated transaction kept system balances in step with physical stock, with no manual balance edits.</li><li>Aging groups (active, over 60 days, over 120 days) gave management earlier visibility of idle stock that ties up working capital.</li><li>One dashboard replaced manually prepared reports for stock position, movement trends and exceptions: the monthly stock report went from two days of work to one hour.</li></ul></section><section class="case-sec" id="recs"><h2>Recommendations</h2><ul><li>Standardize processes and data before buying an ERP. A spreadsheet system can be the bridge that makes a later migration cheaper and smoother.</li><li>Reconcile physical stock against system balances at fixed intervals, then lock reviewed records. Corrections should go through adjustment entries, never silent edits.</li></ul></section><section class="case-sec" id="value"><h2>Business value</h2><ul class="value-list"><li>Purchasing and site decisions are based on current balances, not last month&#x27;s file.</li><li>Idle stock shows up as working capital to act on, which links the warehouse to finance.</li><li>A clean, standardized base that makes a future ERP migration easier.</li></ul></section><section class="case-sec" id="stack"><h2>Tools &amp; technologies</h2><ul class="stack"><li><strong dir="ltr">Google Sheets</strong><span>item master, transaction log and live stock balances, shared in the cloud.</span></li><li><strong dir="ltr">Google Apps Script</strong><span>aging calculation, slow-moving alerts and a central report, refreshed on every new transaction.</span></li><li><strong dir="ltr">Data validation</strong><span>enforces the SKU format and blocks invalid codes and negative stock.</span></li></ul></section><section class="case-sec" id="lessons"><h2>Lessons learned</h2><ul><li>Automation without structure only speeds up chaos. The SKU structure had to come before any dashboard.</li><li>Technology makes the process faster; controls make the data trustworthy; people turn it into decisions.</li></ul></section></article><aside class="glance" aria-labelledby="glance-h"><h2 id="glance-h">At a glance</h2><dl>
+<div><dt>Type</dt><dd>Real work</dd></div>
+<div><dt>Date</dt><dd><time datetime="2026">2026</time></dd></div>
+<div><dt>Data</dt><dd>Confidential (not shown)</dd></div>
+<div><dt>Tools</dt><dd><ul class="tools" aria-label="Tools"><li>Google Sheets</li><li>Google Apps Script</li><li>Data validation</li></ul></dd></div></dl></aside></div>
+
+<section id="contact" class="section contact"><div class="wrap contact-inner">
+<div><h2>Let's talk about your stock or your data</h2><p class="lead">Open to inventory, warehouse and data analysis roles, freelance projects and remote work. The fastest way to reach me is WhatsApp.</p></div>
+<ul class="contact-list">
+<li><a class="btn" href="https://wa.me/201063011337" rel="noopener">WhatsApp <span dir="ltr">01063011337</span></a></li>
+<li><a class="btn ghost" href="mailto:30abdullahahmed30@gmail.com">Email <span dir="ltr">30abdullahahmed30@gmail.com</span></a></li>
+<li><a class="btn ghost" href="https://www.linkedin.com/in/abdullah-ahmed-5b60b0270" rel="noopener me">LinkedIn</a></li>
+<li><a class="btn ghost" href="https://github.com/AbdullahAhmedGTA" rel="noopener me">GitHub</a></li>
+</ul></div></section>
+</main><footer class="site-footer"><div class="wrap"><p>© 2026 Abdullah Ahmed · Static site, no tracking.</p></div></footer>
+</body></html>

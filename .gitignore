@@ -1,0 +1,5 @@
+# private notes and local tooling: never publish
+BRAND_STATE.md
+__pycache__/
+*.pyc
+.claude/

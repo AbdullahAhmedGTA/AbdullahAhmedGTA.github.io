@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inventory Control Tower (Synthetic Data)</title>
+<style>
+:root {
+  color-scheme: dark;
+  --page: #0a111c; --surface: #131c2a; --raised: #1b2738; --ink: #eef3f9; --ink-2: #9fb0c5;
+  --grid: #233146; --axis: #3b4d66; --border: rgba(160,190,230,0.14);
+  --in: #338ced; --out: #e76624;
+  --good: #0aac23; --warning: #fbb315; --critical: #dc3c3d;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 1480px; margin: 0 auto; padding: 18px 20px 28px; }
+header { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px; margin-bottom: 14px; }
+h1 { font-size: 22px; margin: 0; letter-spacing: -0.01em; }
+header p { margin: 0; color: var(--ink-2); font-size: 13px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; }
+button { font: inherit; color: var(--ink-2); background: transparent; border: 1px solid var(--border); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+button:hover { color: var(--ink); background: var(--raised); }
+button[aria-pressed="true"] { color: var(--ink); background: var(--raised); border-color: var(--in); }
+:focus-visible { outline: 2px solid var(--in); outline-offset: 2px; }
+.top { display: grid; grid-template-columns: 250px minmax(0, 1fr) 300px; gap: 14px; }
+.bottom { display: grid; grid-template-columns: 1.15fr 0.9fr 1.15fr; gap: 14px; margin-top: 14px; }
+.col { display: grid; gap: 14px; align-content: stretch; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; min-width: 0; }
+.card h2 { font-size: 14px; font-weight: 600; margin: 0; }
+.sub { color: var(--ink-2); font-size: 12px; margin: 2px 0 10px; }
+.tile .label { color: var(--ink-2); font-size: 13px; }
+.tile .value { font-size: 28px; font-weight: 600; line-height: 1.2; margin-top: 2px; }
+.tile.hero .value { font-size: 48px; line-height: 1.1; }
+.tile .note { color: var(--ink-2); font-size: 12px; }
+.meter { height: 6px; border-radius: 3px; background: var(--grid); margin: 8px 0 6px; overflow: hidden; }
+.meter i { display: block; height: 100%; border-radius: 3px; }
+.scene { padding: 12px 14px 8px; display: flex; flex-direction: column; background: radial-gradient(ellipse at 50% 55%, #1a2a40 0%, #131c2a 70%); }
+.scenebar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.scenebar .modes { display: flex; gap: 6px; margin-left: auto; }
+.scenebar button { padding: 4px 10px; font-size: 12px; }
+#scene { flex: 1; min-height: 0; }
+#scene svg { display: block; width: 100%; height: 100%; }
+.key { display: flex; flex-wrap: wrap; gap: 4px 16px; color: var(--ink-2); font-size: 12px; }
+.key i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.key i.line { height: 2px; width: 14px; vertical-align: 4px; border-radius: 0; }
+.place { cursor: pointer; }
+.place:focus { outline: none; }
+.place .ring { opacity: 0; }
+.place:hover .ring, .place:focus-visible .ring { opacity: 0.6; }
+.place.on .ring { opacity: 1; }
+.dim .place:not(.on) { opacity: 0.42; }
+.place { transition: opacity 0.2s; }
+ol.actions { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 10px; }
+ol.actions li { border-top: 1px solid var(--grid); padding-top: 10px; }
+ol.actions b { display: block; font-weight: 600; }
+ol.actions span { color: var(--ink-2); font-size: 13px; }
+svg text { font-family: inherit; }
+.lbl { fill: var(--ink); font-size: 12px; }
+.val { fill: var(--ink-2); font-size: 12px; }
+.tick { fill: var(--ink-2); font-size: 11px; font-variant-numeric: tabular-nums; }
+.plot svg { display: block; width: 100%; height: auto; overflow: visible; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { text-align: left; padding: 6px 6px; border-bottom: 1px solid var(--grid); }
+th { color: var(--ink-2); font-weight: 500; font-size: 12px; }
+.n { text-align: right; font-variant-numeric: tabular-nums; }
+td.nw { white-space: nowrap; }
+#tip { position: fixed; pointer-events: none; z-index: 10; background: var(--raised); border: 1px solid var(--axis); border-radius: 8px;
+       padding: 8px 10px; font-size: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.45); max-width: 260px; }
+#tip .t { color: var(--ink-2); }
+#tip .r { display: flex; justify-content: space-between; gap: 14px; }
+#tip .r span { color: var(--ink-2); }
+#idle, #tables > * { overflow-x: auto; }
+#tables > * { display: block; }
+details { margin-top: 14px; }
+summary { color: var(--ink-2); cursor: pointer; }
+.tables { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 10px; }
+footer { margin-top: 14px; color: var(--ink-2); font-size: 12px; }
+@media (max-width: 1180px) {
+  .top { grid-template-columns: 1fr 1fr; } .scene { grid-column: 1 / -1; order: -1; }
+  .bottom { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .top, .tables { grid-template-columns: minmax(0, 1fr); } .chips, .scenebar .modes { margin-left: 0; flex-wrap: wrap; }
+  .scene { padding-inline: 6px; } #scene { overflow-x: auto; } #scene svg { min-width: 620px; }
+}
+@media (prefers-reduced-motion: reduce) { .truck { display: none; } .place { transition: none; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>Inventory Control Tower</h1>
+      <p>One warehouse, four project sites. As of <span id="asof"></span>. Synthetic data, not a real company.</p>
+    </div>
+    <div class="chips" id="chips" role="group" aria-label="Filter by location"></div>
+  </header>
+
+  <section class="top">
+    <div class="col" id="tiles"></div>
+    <div class="card scene">
+      <div class="scenebar">
+        <div class="key" id="scenekey"></div>
+        <div class="modes" id="modes" role="group" aria-label="Colour the map by"></div>
+      </div>
+      <div id="scene"></div>
+    </div>
+    <div class="col">
+      <div class="card"><h2>Act on this first</h2><ol class="actions" id="actions"></ol></div>
+      <div class="card"><h2>Stock value by category</h2><p class="sub" id="catsub"></p><div class="plot" id="cats"></div></div>
+    </div>
+  </section>
+
+  <section class="bottom">
+    <div class="card"><h2 id="flowtitle"></h2><p class="sub">Monthly value. January 2025 is the start-up fill of the simulation.</p><div class="plot" id="flow"></div></div>
+    <div class="card"><h2>Which locations lose track of stock?</h2><p class="sub">Value of count differences, ignoring sign, 30 June count</p><div class="plot" id="diffs"></div></div>
+    <div class="card"><h2>Largest idle items</h2><p class="sub">No movement anywhere for more than 60 days</p><div id="idle"></div></div>
+  </section>
+
+  <details><summary>View the data as tables</summary><div class="tables" id="tables"></div></details>
+  <footer>Built with SQL (DuckDB), Python and SVG. Values are in generic currency units. Targets are assumptions: 95% or more of count lines matching is on target, below 90% needs a recount.</footer>
+</main>
+<div id="tip" hidden></div>
+
+<script>
+const D = {"as_of": "2026-06-30", "locations": ["WH-01", "SITE-A", "SITE-B", "SITE-C", "SITE-D"], "months": ["2025-01", "2025-02", "2025-03", "2025-04", "2025-05", "2025-06", "2025-07", "2025-08", "2025-09", "2025-10", "2025-11", "2025-12", "2026-01", "2026-02", "2026-03", "2026-04", "2026-05", "2026-06"], "views": {"ALL": {"value": 68398335.99, "items": 250, "idle_value": 3772598.06, "idle_items": 26, "lines": 1244, "diff_lines": 92, "accuracy": 92.60450160771704, "abs_diff": 831644.88, "net_diff": 412183.06, "worst": {"sku": "CM-STL-002", "location": "SITE-B", "qty": 12.0, "value": 377409.0}, "categories": [{"name": "Construction Materials", "value": 40008464.070000015}, {"name": "Tools & Assets", "value": 12315184.149999997}, {"name": "Plumbing", "value": 8978221.14}, {"name": "Electrical", "value": 3816753.4}, {"name": "Finishing", "value": 3279713.2299999995}], "abc": [{"name": "A", "value": 33393105.55}, {"name": "B", "value": 25725645.76}, {"name": "C", "value": 9279584.679999998}], "top_idle": [{"sku": "CM-STL-001", "category": "Construction Materials", "days": 494, "qty": 64, "value": 2243130.88}, {"sku": "PL-SAN-005", "category": "Plumbing", "days": 63, "qty": 113, "value": 474996.62999999995}, {"sku": "PL-SAN-014", "category": "Plumbing", "days": 488, "qty": 65, "value": 331379.75}, {"sku": "PL-SAN-015", "category": "Plumbing", "days": 487, "qty": 51, "value": 285346.02}, {"sku": "EL-LGT-012", "category": "Electrical", "days": 495, "qty": 70, "value": 98023.09999999999}], "flow": [[53996001.0, 32860303.0], [34386708.0, 28840767.0], [23029718.0, 28746461.0], [30366526.0, 30090196.0], [28005226.0, 26158223.0], [28201566.0, 32488213.0], [36237290.0, 29889678.0], [24096139.0, 27503297.0], [22186073.0, 28117845.0], [28472092.0, 25301016.0], [25627253.0, 28311275.0], [25089946.0, 28919218.0], [30746032.0, 26642294.0], [28894477.0, 25193558.0], [24802088.0, 30342182.0], [28439936.0, 30525609.0], [37413566.0, 32159468.0], [26630894.0, 28990363.0]]}, "WH-01": {"value": 30382501.76, "items": 242, "idle_value": 2327224.7600000002, "idle_items": 26, "lines": 244, "diff_lines": 15, "accuracy": 93.85245901639344, "abs_diff": 138111.94, "net_diff": -26288.980000000003, "worst": {"sku": "PL-SAN-004", "location": "WH-01", "qty": -20.0, "value": -61372.8}, "categories": [{"name": "Construction Materials", "value": 17815124.200000003}, {"name": "Plumbing", "value": 4790316.64}, {"name": "Tools & Assets", "value": 4434236.520000001}, {"name": "Electrical", "value": 1743771.52}, {"name": "Finishing", "value": 1599052.8800000001}], "abc": [{"name": "A", "value": 11584707.12}, {"name": "B", "value": 13777820.520000001}, {"name": "C", "value": 5019974.12}], "top_idle": [{"sku": "CM-STL-001", "category": "Construction Materials", "days": 494, "qty": 40, "value": 1401956.8}, {"sku": "PL-SAN-005", "category": "Plumbing", "days": 63, "qty": 72, "value": 302652.72}, {"sku": "PL-SAN-014", "category": "Plumbing", "days": 488, "qty": 40, "value": 203926.0}, {"sku": "PL-SAN-015", "category": "Plumbing", "days": 487, "qty": 32, "value": 179040.64}, {"sku": "EL-LGT-012", "category": "Electrical", "days": 495, "qty": 40, "value": 56013.2}], "flow": [[53996001.0, 67864954.0], [34386708.0, 28325277.0], [23029718.0, 30396662.0], [30366526.0, 29492577.0], [28005226.0, 26580863.0], [28201566.0, 32756357.0], [36237290.0, 30084278.0], [24096139.0, 24375317.0], [22186073.0, 29563794.0], [28472092.0, 23545408.0], [25627253.0, 29736593.0], [25089946.0, 29143793.0], [30746032.0, 25222829.0], [28894477.0, 25662149.0], [24802088.0, 28328118.0], [28439936.0, 33231222.0], [37413566.0, 33492294.0], [26630894.0, 27488296.0]]}, "SITE-A": {"value": 8333626.45, "items": 250, "idle_value": 332911.66, "idle_items": 26, "lines": 250, "diff_lines": 13, "accuracy": 94.8, "abs_diff": 67690.61, "net_diff": -61222.45, "worst": {"sku": "TA-PTL-005", "location": "SITE-A", "qty": -9.0, "value": -48215.97}, "categories": [{"name": "Construction Materials", "value": 4241213.010000001}, {"name": "Tools & Assets", "value": 2062161.31}, {"name": "Plumbing", "value": 1076624.6700000002}, {"name": "Electrical", "value": 527214.4299999998}, {"name": "Finishing", "value": 426413.0299999999}], "abc": [{"name": "A", "value": 4554420.93}, {"name": "B", "value": 2740641.7099999995}, {"name": "C", "value": 1038563.81}], "top_idle": [{"sku": "CM-STL-001", "category": "Construction Materials", "days": 494, "qty": 4, "value": 140195.68}, {"sku": "PL-SAN-005", "category": "Plumbing", "days": 63, "qty": 16, "value": 67256.16}, {"sku": "PL-SAN-014", "category": "Plumbing", "days": 488, "qty": 10, "value": 50981.5}, {"sku": "PL-SAN-015", "category": "Plumbing", "days": 487, "qty": 4, "value": 22380.08}, {"sku": "EL-LGT-012", "category": "Electrical", "days": 495, "qty": 6, "value": 8401.98}], "flow": [[17009958.0, 7453636.0], [6729373.0, 6829864.0], [6941953.0, 6732511.0], [6504692.0, 8026915.0], [7090648.0, 5876044.0], [9612607.0, 8868541.0], [6001616.0, 6987528.0], [7164277.0, 7434843.0], [6711337.0, 7161738.0], [5485275.0, 4800673.0], [6763537.0, 6387079.0], [5536644.0, 6411688.0], [6276061.0, 6427060.0], [7141975.0, 6093760.0], [8843919.0, 9382393.0], [7780278.0, 7983181.0], [11634637.0, 10157043.0], [5120162.0, 7000826.0]]}, "SITE-B": {"value": 10012110.08, "items": 250, "idle_value": 294808.95, "idle_items": 26, "lines": 250, "diff_lines": 26, "accuracy": 89.6, "abs_diff": 428881.85, "net_diff": 353501.39, "worst": {"sku": "CM-STL-002", "location": "SITE-B", "qty": 12.0, "value": 377409.0}, "categories": [{"name": "Construction Materials", "value": 6028328.92}, {"name": "Tools & Assets", "value": 2015830.9900000002}, {"name": "Plumbing", "value": 1011754.6400000001}, {"name": "Electrical", "value": 531345.2}, {"name": "Finishing", "value": 424850.33}], "abc": [{"name": "A", "value": 5599314.1899999995}, {"name": "B", "value": 3412944.04}, {"name": "C", "value": 999851.85}], "top_idle": [{"sku": "CM-STL-001", "category": "Construction Materials", "days": 494, "qty": 5, "value": 175244.6}, {"sku": "PL-SAN-014", "category": "Plumbing", "days": 488, "qty": 5, "value": 25490.75}, {"sku": "PL-SAN-005", "category": "Plumbing", "days": 63, "qty": 6, "value": 25221.06}, {"sku": "PL-SAN-015", "category": "Plumbing", "days": 487, "qty": 4, "value": 22380.08}, {"sku": "EL-LGT-012", "category": "Electrical", "days": 495, "qty": 6, "value": 8401.98}], "flow": [[16536374.0, 7648890.0], [7190913.0, 7850637.0], [8225952.0, 7603338.0], [8372515.0, 7353508.0], [5514350.0, 6343765.0], [7253319.0, 7593120.0], [8054951.0, 8226415.0], [6023738.0, 6349500.0], [6325365.0, 6292794.0], [6466655.0, 6179657.0], [7557482.0, 7074241.0], [7747176.0, 7762570.0], [6555602.0, 6355948.0], [7709928.0, 7285181.0], [5063630.0, 6020213.0], [10219676.0, 8179121.0], [7452271.0, 8335999.0], [6341230.0, 6144120.0]]}, "SITE-C": {"value": 9573163.23, "items": 250, "idle_value": 288390.23, "idle_items": 26, "lines": 250, "diff_lines": 26, "accuracy": 89.6, "abs_diff": 182056.84, "net_diff": 145267.28, "worst": {"sku": "CM-STL-008", "location": "SITE-C", "qty": 3.0, "value": 115980.84}, "categories": [{"name": "Construction Materials", "value": 5824013.779999998}, {"name": "Tools & Assets", "value": 1845302.3100000003}, {"name": "Plumbing", "value": 1016124.74}, {"name": "Electrical", "value": 514559.57999999996}, {"name": "Finishing", "value": 373162.81999999983}], "abc": [{"name": "A", "value": 5348612.08}, {"name": "B", "value": 3266315.100000001}, {"name": "C", "value": 958236.0500000009}], "top_idle": [{"sku": "CM-STL-001", "category": "Construction Materials", "days": 494, "qty": 4, "value": 140195.68}, {"sku": "PL-SAN-005", "category": "Plumbing", "days": 63, "qty": 12, "value": 50442.12}, {"sku": "PL-SAN-014", "category": "Plumbing", "days": 488, "qty": 5, "value": 25490.75}, {"sku": "PL-SAN-015", "category": "Plumbing", "days": 487, "qty": 4, "value": 22380.08}, {"sku": "EL-LGT-012", "category": "Electrical", "days": 495, "qty": 12, "value": 16803.96}], "flow": [[15035941.0, 8027397.0], [8689044.0, 7946813.0], [9200632.0, 8809884.0], [7172181.0, 6319239.0], [6210518.0, 5833481.0], [7776902.0, 8316954.0], [8056075.0, 6823357.0], [3666099.0, 5732005.0], [8278106.0, 6919767.0], [4149518.0, 6214236.0], [8549992.0, 7118745.0], [9426953.0, 8382883.0], [6066249.0, 6603290.0], [3601402.0, 4363690.0], [7951458.0, 7289462.0], [8034620.0, 7581551.0], [7285562.0, 6875025.0], [6631992.0, 7052302.0]]}, "SITE-D": {"value": 10096934.47, "items": 250, "idle_value": 529262.46, "idle_items": 26, "lines": 250, "diff_lines": 12, "accuracy": 95.2, "abs_diff": 14903.64, "net_diff": 925.8199999999995, "worst": {"sku": "TA-PTL-007", "location": "SITE-D", "qty": -2.0, "value": -6736.1}, "categories": [{"name": "Construction Materials", "value": 6099784.159999999}, {"name": "Tools & Assets", "value": 1957653.02}, {"name": "Plumbing", "value": 1083400.4499999997}, {"name": "Electrical", "value": 499862.6699999999}, {"name": "Finishing", "value": 456234.17}], "abc": [{"name": "A", "value": 6306051.23}, {"name": "B", "value": 2527924.389999999}, {"name": "C", "value": 1262958.8499999992}], "top_idle": [{"sku": "CM-STL-001", "category": "Construction Materials", "days": 494, "qty": 11, "value": 385538.12}, {"sku": "PL-SAN-015", "category": "Plumbing", "days": 487, "qty": 7, "value": 39165.14}, {"sku": "PL-SAN-005", "category": "Plumbing", "days": 63, "qty": 7, "value": 29424.57}, {"sku": "PL-SAN-014", "category": "Plumbing", "days": 488, "qty": 5, "value": 25490.75}, {"sku": "PL-SAN-006", "category": "Plumbing", "days": 486, "qty": 9, "value": 9371.7}], "flow": [[19473604.0, 9730379.0], [5913963.0, 6213452.0], [6121233.0, 5600728.0], [7665679.0, 8390534.0], [8084225.0, 8104933.0], [8219684.0, 7709598.0], [8071748.0, 7852378.0], [7801808.0, 7986950.0], [8575059.0, 7743545.0], [7540536.0, 8106450.0], [7029009.0, 7731210.0], [6727607.0, 6362077.0], [6676674.0, 7255995.0], [7404169.0, 7450926.0], [6647072.0, 7650114.0], [7328112.0, 6781756.0], [7282692.0, 6791403.0], [9789604.0, 8793114.0]]}}, "a_items": 16, "a_items_pct": 6.4, "a_value_pct": 80.0};
+const NS = "http://www.w3.org/2000/svg";
+const NAMES = { ALL: "All locations", "WH-01": "Main warehouse", "SITE-A": "Site A", "SITE-B": "Site B", "SITE-C": "Site C", "SITE-D": "Site D" };
+const $ = id => document.getElementById(id);
+const state = { loc: "ALL", mode: "accuracy" };
+
+const compact = v => { const a = Math.abs(v); return a >= 1e6 ? (v / 1e6).toFixed(a >= 1e7 ? 1 : 2) + "M" : a >= 1e3 ? Math.round(v / 1e3) + "K" : String(Math.round(v)); };
+const full = v => Math.round(v).toLocaleString("en-US");
+const pct = v => v.toFixed(1) + "%";
+const month = m => new Date(m + "-01T00:00:00").toLocaleString("en-US", { month: "short", year: "2-digit" });
+
+function el(tag, attrs, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function txt(parent, x, y, s, cls, attrs) { const t = el("text", { x, y, class: cls, ...attrs }, parent); t.textContent = s; return t; }
+function h(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  for (const k in attrs || {}) e.setAttribute(k, attrs[k]);
+  e.append(...kids);
+  return e;
+}
+
+// ---------- tooltip (hover and keyboard focus show the same thing)
+const tip = $("tip");
+function showTip(x, y, title, rows) {
+  tip.replaceChildren(h("div", { class: "t" }, title), ...rows.map(([k, v]) => h("div", { class: "r" }, h("span", {}, k), h("b", {}, v))));
+  tip.hidden = false;
+  tip.style.left = Math.max(8, Math.min(x + 14, innerWidth - tip.offsetWidth - 8)) + "px";
+  tip.style.top = Math.max(8, Math.min(y + 14, innerHeight - tip.offsetHeight - 8)) + "px";
+}
+const hideTip = () => { tip.hidden = true; };
+function bindTip(node, title, rows) {
+  node.setAttribute("tabindex", "0");
+  node.addEventListener("pointermove", e => showTip(e.clientX, e.clientY, title, rows()));
+  node.addEventListener("pointerleave", hideTip);
+  node.addEventListener("focus", () => { if (node.matches(":focus-visible")) { const r = node.getBoundingClientRect(); showTip(r.right, r.top, title, rows()); } });
+  node.addEventListener("blur", hideTip);
+}
+
+// ---------- status and map colours
+function status(acc) {
+  if (acc >= 95) return { color: "#0aac23", icon: "✓", word: "On target" };
+  if (acc >= 90) return { color: "#fbb315", icon: "!", word: "Watch" };
+  return { color: "#dc3c3d", icon: "✕", word: "Recount" };
+}
+function mix(a, b, t) {
+  const p = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
+  const A = p(a), B = p(b);
+  return "#" + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, "0")).join("");
+}
+const MODES = {
+  accuracy: { label: "Count accuracy", value: v => v.accuracy, show: v => pct(v.accuracy), color: v => status(v.accuracy).color },
+  idle: { label: "Idle stock", value: v => v.idle_value, show: v => compact(v.idle_value), ramp: ["#4d2a1a", "#f79a6a"] },
+  value: { label: "Stock value", value: v => v.value, show: v => compact(v.value), ramp: ["#173a66", "#84b9f3"] },
+};
+function mapColor(loc) {
+  const m = MODES[state.mode], v = D.views[loc];
+  if (m.color) return m.color(v);
+  const all = D.locations.map(l => m.value(D.views[l])), lo = Math.min(...all), hi = Math.max(...all);
+  return mix(m.ramp[0], m.ramp[1], (m.value(v) - lo) / (hi - lo));
+}
+
+// ---------- isometric scene
+const U = 25, CX = 480, CY = 318, ZH = 25;
+const P = (x, y, z = 0) => [CX + (x - y) * 0.866 * U, CY + (x + y) * 0.5 * U - z * ZH];
+const pts = a => a.map(p => p.map(n => n.toFixed(1)).join(",")).join(" ");
+const poly = (g, a, fill, extra) => el("polygon", { points: pts(a.map(q => P(...q))), fill, ...extra }, g);
+const seg = (g, a, b, stroke, w = 1.5) => { const [x1, y1] = P(...a), [x2, y2] = P(...b); return el("line", { x1, y1, x2, y2, stroke, "stroke-width": w, "stroke-linecap": "round" }, g); };
+function box(g, x, y, z, dx, dy, dz, color) {
+  poly(g, [[x, y + dy, z], [x + dx, y + dy, z], [x + dx, y + dy, z + dz], [x, y + dy, z + dz]], mix(color, "#050a12", 0.28));
+  poly(g, [[x + dx, y, z], [x + dx, y + dy, z], [x + dx, y + dy, z + dz], [x + dx, y, z + dz]], mix(color, "#050a12", 0.5));
+  poly(g, [[x, y, z + dz], [x + dx, y, z + dz], [x + dx, y + dy, z + dz], [x, y + dy, z + dz]], color);
+}
+const SITES = { "SITE-A": [-11.5, 2.5, 2], "SITE-B": [2.5, -11.5, 4], "SITE-C": [-2.5, 11.5, 3], "SITE-D": [11.5, -2.5, 3] };
+const plates = {}, callouts = {};
+
+function plate(g, x0, y0, x1, y1, loc) {
+  const o = 0.35;
+  poly(g, [[x0 - o, y0 - o], [x1 + o, y0 - o], [x1 + o, y1 + o], [x0 - o, y1 + o]], "none", { class: "ring", stroke: "#eef3f9", "stroke-width": 2, "stroke-linejoin": "round" });
+  const base = [
+    poly(g, [[x0, y1, -0.35], [x1, y1, -0.35], [x1, y1, 0], [x0, y1, 0]], "#000"),
+    poly(g, [[x1, y0, -0.35], [x1, y1, -0.35], [x1, y1, 0], [x1, y0, 0]], "#000"),
+    poly(g, [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], "#000")];
+  plates[loc] = base;
+  const i = 0.3;
+  poly(g, [[x0 + i, y0 + i], [x1 - i, y0 + i], [x1 - i, y1 - i], [x0 + i, y1 - i]], "#26364c");
+}
+
+function buildingSite(g, cx, cy, floors) {
+  const slab = "#8d9cb0", col = "#6d7d93";
+  // stacked timber and pipes at the back edge
+  box(g, cx - 2, cy - 2, 0, 0.5, 1.5, 0.35, "#a9794a");
+  // concrete frame
+  const x = cx - 1, y = cy - 1.5, w = 2.6, d = 2.4, fh = 0.95;
+  for (let f = 0; f < floors; f++) {
+    const z = f * fh, zt = z + fh - 0.12;
+    [[0, 0], [w - 0.15, 0], [0, d - 0.15], [w / 2, 0], [0, d / 2]].forEach(([a, b]) => box(g, x + a, y + b, z, 0.15, 0.15, fh - 0.12, col));
+    [[w - 0.15, d / 2], [w / 2, d - 0.15], [w - 0.15, d - 0.15]].forEach(([a, b]) => box(g, x + a, y + b, z, 0.15, 0.15, fh - 0.12, col));
+    box(g, x, y, zt, w, d, 0.12, slab);
+  }
+  // rebar on the open top floor
+  const top = floors * fh;
+  for (let i = 0; i < 5; i++) seg(g, [x + 0.2 + i * 0.55, y + 0.15, top], [x + 0.2 + i * 0.55, y + 0.15, top + 0.4], "#c58a5b", 1.2);
+  // tower crane
+  const mx = cx - 1.8, my = cy + 1.6, H = floors * fh + 2.1, yel = "#d9a93a";
+  [[0, 0], [0.22, 0], [0.22, 0.22], [0, 0.22]].forEach(([a, b]) => seg(g, [mx + a, my + b, 0], [mx + a, my + b, H], yel, 1.2));
+  for (let z = 0; z < H - 0.3; z += 0.4) seg(g, [mx, my + 0.22, z], [mx + 0.22, my + 0.22, z + 0.4], yel, 0.8);
+  seg(g, [mx - 1, my, H], [mx + 3.4, my, H], yel, 2.4);
+  seg(g, [mx, my, H + 0.7], [mx + 3.2, my, H], yel, 0.9);
+  seg(g, [mx, my, H + 0.7], [mx - 1, my, H], yel, 0.9);
+  seg(g, [mx, my, H], [mx, my, H + 0.7], yel, 1.6);
+  box(g, mx - 1.1, my - 0.1, H - 0.35, 0.4, 0.25, 0.35, "#7a8799");
+  seg(g, [mx + 2.6, my, H], [mx + 2.6, my, H - 1.1], "#c9d4e2", 0.8);
+  box(g, mx + 2.4, my - 0.15, H - 1.4, 0.4, 0.3, 0.3, "#a9794a");
+  // container and pallets in front
+  box(g, cx + 0.2, cy + 1.45, 0, 1.5, 0.6, 0.6, "#4e6f96");
+  box(g, cx - 0.9, cy + 1.6, 0, 0.45, 0.45, 0.3, "#a9794a");
+}
+
+const RACKS = ["Construction Materials", "Plumbing", "Tools & Assets", "Electrical", "Finishing"];
+function warehouse(g) {
+  const X0 = -4.6, X1 = 4.6, Y0 = -3.8, Y1 = 3.8, wall = 2.5;
+  // the two back walls, seen from inside
+  poly(g, [[X0, Y0], [X0, Y1], [X0, Y1, wall], [X0, Y0, wall]], "#2b3d56");
+  poly(g, [[X0, Y0], [X1, Y0], [X1, Y0, wall], [X0, Y0, wall]], "#344966");
+  for (let i = 1; i < 6; i++) seg(g, [X0 + i * 1.53, Y0, 0], [X0 + i * 1.53, Y0, wall], "#40587a", 1);
+  for (let i = 1; i < 5; i++) seg(g, [X0, Y0 + i * 1.52, 0], [X0, Y0 + i * 1.52, wall], "#38506f", 1);
+  poly(g, [[X0, Y0, wall], [X1, Y0, wall], [X1, Y0 - 0.15, wall], [X0 - 0.15, Y0 - 0.15, wall], [X0 - 0.15, Y1, wall], [X0, Y1, wall]], "#5b769b");
+  // one rack per category; every box is 1M of stock value
+  const cats = D.views["WH-01"].categories, bays = 9, len = 5.6, y0 = -3.2, step = len / bays;
+  RACKS.forEach((name, i) => {
+    const value = (cats.find(c => c.name === name) || { value: 0 }).value;
+    const boxes = Math.max(1, Math.round(value / 1e6)), x = -4 + i * 1.62, r = el("g", {}, g);
+    box(r, x, y0, 0, 0.75, len, 0.06, "#1c2a3d");
+    // fill from the dock side, ground level first; draw back to front so nearer boxes overlap
+    for (let level = 0; level < 2; level++) {
+      const z = 0.08 + level * 0.62;
+      for (let b = 0; b < bays; b++) {
+        if (level * bays + (bays - 1 - b) < boxes) box(r, x + 0.08, y0 + b * step + 0.06, z, 0.59, step - 0.12, 0.44, "#c99a62");
+      }
+      [x, x + 0.75].forEach(e => seg(r, [e, y0, z + 0.55], [e, y0 + len, z + 0.55], "#6b8ab5", 1.6));
+    }
+    [0, len / 3, 2 * len / 3, len].forEach(b => [x, x + 0.75].forEach(e => seg(r, [e, y0 + b, 0], [e, y0 + b, 1.3], "#e08a3c", 1.4)));
+    bindTip(r, `Rack: ${name}`, () => [["Stock value", full(value)], ["Boxes drawn", `${boxes} × 1M`]]);
+  });
+  // forklift on the free floor
+  box(g, 2.0, 2.75, 0.08, 0.7, 0.45, 0.35, "#d9a93a"); box(g, 2.05, 2.8, 0.43, 0.35, 0.35, 0.4, "#33445c"); box(g, 2.75, 2.8, 0.05, 0.4, 0.35, 0.3, "#c99a62");
+  // low front walls with dock openings
+  box(g, X0, Y1 - 0.12, 0, 1.2, 0.12, 0.35, "#5b769b"); box(g, -1.6, Y1 - 0.12, 0, 6.2, 0.12, 0.35, "#5b769b");
+  box(g, X1 - 0.12, Y0, 0, 0.12, 0.5, 0.35, "#5b769b"); box(g, X1 - 0.12, -1.5, 0, 0.12, 5.3, 0.35, "#5b769b");
+}
+
+function road(g, a, b) {
+  const w = 0.6, alongX = a[1] === b[1];
+  const c = alongX ? [[a[0], a[1] - w], [b[0], a[1] - w], [b[0], a[1] + w], [a[0], a[1] + w]] : [[a[0] - w, a[1]], [a[0] + w, a[1]], [a[0] + w, b[1]], [a[0] - w, b[1]]];
+  poly(g, c, "#1f2c3f");
+  for (let t = 0.1; t < 0.95; t += 0.2) {
+    const q = u => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, 0];
+    seg(g, q(t), q(t + 0.1), "#5d718c", 1.5);
+  }
+}
+function truck(g, a, b, delay) {
+  const t = el("g", { class: "truck" }, g), alongX = a[1] === b[1], s = Math.sign(alongX ? b[0] - a[0] : b[1] - a[1]);
+  const part = (o, l, height, z, c) => { const lo = s > 0 ? o : -o - l; alongX ? box(t, lo, -0.32, z, l, 0.64, height, c) : box(t, -0.32, lo, z, 0.64, l, height, c); };
+  const parts = [() => part(-0.7, 1, 0.75, 0.15, "#dfe7f1"), () => part(0.36, 0.42, 0.55, 0.15, "#338ced")];
+  (s > 0 ? parts : parts.reverse()).forEach(f => f());
+  const [ox, oy] = P(0, 0), A = P(...a), B = P(...b);
+  el("animateTransform", { attributeName: "transform", type: "translate", dur: "7s", begin: delay + "s", repeatCount: "indefinite",
+    values: `${A[0] - ox} ${A[1] - oy};${B[0] - ox} ${B[1] - oy};${B[0] - ox} ${B[1] - oy}`, keyTimes: "0;0.8;1" }, t);
+  el("animate", { attributeName: "opacity", dur: "7s", begin: delay + "s", repeatCount: "indefinite", values: "0;1;1;0;0", keyTimes: "0;0.08;0.72;0.8;1" }, t);
+  t.setAttribute("opacity", 0);
+}
+
+function callout(g, loc, x, y, tx, ty) {
+  el("line", { x1: x + 86, y1: ty > y ? y + 52 : y, x2: tx, y2: ty, stroke: "#9fb0c5", "stroke-width": 1 }, g);
+  el("circle", { cx: tx, cy: ty, r: 2.5, fill: "#eef3f9" }, g);
+  el("rect", { x, y, width: 172, height: 52, rx: 8, fill: "#0e1623", stroke: "#3b4d66" }, g);
+  const bar = el("rect", { x: x + 8, y: y + 10, width: 4, height: 32, rx: 2 }, g);
+  txt(g, x + 20, y + 20, NAMES[loc], "val", { style: "font-size:14px" });
+  const value = txt(g, x + 20, y + 41, "", "lbl", { style: "font-size:18px;font-weight:600" });
+  const word = txt(g, x + 163, y + 41, "", "val", { "text-anchor": "end", style: "font-size:13px" });
+  callouts[loc] = { bar, value, word };
+}
+
+function drawScene() {
+  const svg = el("svg", { viewBox: "0 0 960 590", role: "group", "aria-label": "Map of the warehouse and four project sites" });
+  const roads = el("g", {}, svg);
+  const lanes = [[[-4.6, 2.5], [-8.9, 2.5]], [[2.5, -3.8], [2.5, -8.9]], [[-2.5, 3.8], [-2.5, 8.9]], [[4.6, -2.5], [8.9, -2.5]]];
+  lanes.forEach(l => road(roads, ...l));
+  const place = loc => {
+    const g = el("g", { class: "place", tabindex: 0, role: "button", "aria-label": NAMES[loc], "data-loc": loc }, svg);
+    const pick = () => { state.loc = state.loc === loc ? "ALL" : loc; render(); };
+    g.addEventListener("click", pick);
+    g.addEventListener("keydown", e => { if (e.target === g && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); pick(); } });
+    return g;
+  };
+  const site = loc => { const [x, y, f] = SITES[loc], g = place(loc); plate(g, x - 2.6, y - 2.6, x + 2.6, y + 2.6, loc); buildingSite(g, x, y, f); return g; };
+  const a = site("SITE-A"), b = site("SITE-B");
+  lanes.slice(0, 2).forEach((l, i) => truck(svg, ...l, i * 2.2));
+  const w = place("WH-01"); plate(w, -4.9, -4.1, 4.9, 4.1, "WH-01"); warehouse(w);
+  lanes.slice(2).forEach((l, i) => truck(svg, ...l, 1 + i * 2.6));
+  const c = site("SITE-C"), d = site("SITE-D");
+  callout(a, "SITE-A", 14, 24, ...P(-11.2, 2.2, 1.95));
+  callout(b, "SITE-B", 780, 10, ...P(2.8, -11.8, 3.85));
+  callout(w, "WH-01", 344, 40, ...P(-4.6, -3.8, 2.5));
+  callout(c, "SITE-C", 250, 526, ...P(-0.1, 14.1, 0));
+  callout(d, "SITE-D", 560, 526, ...P(14.1, -0.1, 0));
+  $("scene").appendChild(svg);
+  return svg;
+}
+const scene = drawScene();
+
+function paintScene() {
+  const m = MODES[state.mode];
+  scene.classList.toggle("dim", state.loc !== "ALL");
+  scene.querySelectorAll(".place").forEach(g => { const on = g.dataset.loc === state.loc; g.classList.toggle("on", on); g.setAttribute("aria-pressed", on); });
+  D.locations.forEach(loc => {
+    const c = mapColor(loc), v = D.views[loc], s = status(v.accuracy);
+    plates[loc][0].setAttribute("fill", mix(c, "#050a12", 0.3));
+    plates[loc][1].setAttribute("fill", mix(c, "#050a12", 0.5));
+    plates[loc][2].setAttribute("fill", c);
+    callouts[loc].bar.setAttribute("fill", c);
+    callouts[loc].value.textContent = m.show(v);
+    callouts[loc].word.textContent = state.mode === "accuracy" ? `${s.icon} ${s.word}` : state.mode === "idle" ? pct(100 * v.idle_value / v.value) + " of stock" : `${v.items} items`;
+  });
+  const key = $("scenekey");
+  if (state.mode === "accuracy") key.replaceChildren(...[["#0aac23", "✓ 95% or more"], ["#fbb315", "! 90 to 95%"], ["#dc3c3d", "✕ Below 90%"]].map(([c, t]) => h("span", {}, h("i", { style: `background:${c}` }), t)));
+  else key.replaceChildren(h("span", {}, "Low ", h("i", { style: `width:70px;margin:0 6px;background:linear-gradient(90deg,${m.ramp.join(",")})` }), "High"));
+  key.append(h("span", {}, h("i", { style: "background:#c99a62" }), "1 box in a rack = 1M of stock"));
+}
+
+// ---------- panels
+function tiles(v) {
+  const s = status(v.accuracy), idlePct = 100 * v.idle_value / v.value;
+  const tile = (cls, label, value, note, meter) => {
+    const t = h("div", { class: "card tile " + cls }, h("div", { class: "label" }, label), h("div", { class: "value" }, value));
+    if (meter) t.append(h("div", { class: "meter", style: `background:${mix(meter[1], "#131c2a", 0.75)}` }, h("i", { style: `width:${meter[0]}%;background:${meter[1]}` })));
+    t.append(h("div", { class: "note" }, note));
+    return t;
+  };
+  $("tiles").replaceChildren(
+    tile("hero", "Stock value on hand", compact(v.value), `${v.items} items. ${NAMES[state.loc]}`),
+    tile("", "Idle for over 60 days", compact(v.idle_value), `${v.idle_items} items, ${pct(idlePct)} of stock value`),
+    tile("", "Count accuracy", pct(v.accuracy), `${s.icon} ${s.word}. ${v.diff_lines} of ${full(v.lines)} lines differ`, [v.accuracy, s.color]),
+    tile("", "Count differences", compact(v.abs_diff), `Net ${v.net_diff > 0 ? "+" : ""}${compact(v.net_diff)}: counted ${v.net_diff > 0 ? "more" : "less"} than the system shows`));
+}
+
+function actions(v) {
+  const top = v.top_idle[0], out = [];
+  out.push([`Review ${top.sku}`, `${compact(top.value)} idle for ${top.days} days, ${Math.round(100 * top.value / v.idle_value)}% of the idle value here. Transfer it, return it or write it down.`]);
+  if (state.loc === "ALL") {
+    const worst = D.locations.reduce((a, b) => D.views[a].abs_diff > D.views[b].abs_diff ? a : b), w = D.views[worst];
+    out.push([`Recount ${NAMES[worst]}`, `It holds ${Math.round(100 * w.abs_diff / v.abs_diff)}% of all count differences. Stock there is ${compact(Math.abs(w.net_diff))} ${w.net_diff > 0 ? "above" : "below"} the system.`]);
+    out.push([`Count the ${D.a_items} A items most often`, `They are ${D.a_items_pct}% of items and ${D.a_value_pct}% of 12-month consumption value.`]);
+  } else {
+    const w = v.worst;
+    out.push([`Trace ${w.sku}`, `Largest count difference here: ${w.qty > 0 ? "+" : ""}${full(w.qty)} units, worth ${compact(Math.abs(w.value))}.`]);
+    out.push(v.net_diff > 0 ? ["Check receipts and returns", "More stock was counted than recorded, which often means an arrival was not entered."]
+                            : ["Check issues and transfers out", "Less stock was counted than recorded, which often means a movement out was not entered."]);
+  }
+  $("actions").replaceChildren(...out.map(([a, b]) => h("li", {}, h("b", {}, a), h("span", {}, b))));
+}
+
+function hbars(id, rows, o) {
+  const W = o.W, L = o.L, R = 56, bh = 14, slot = o.slot, H = rows.length * slot;
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "group", "aria-label": o.aria });
+  const max = Math.max(...rows.map(r => r.value));
+  rows.forEach((r, i) => {
+    const y = i * slot + (slot - bh) / 2, w = Math.max(2, (W - L - R) * r.value / max), q = Math.min(4, w);
+    const g = el("g", { opacity: r.dim ? 0.4 : 1, style: o.click ? "cursor:pointer" : "" }, svg);
+    el("rect", { x: 0, y: i * slot, width: W, height: slot, fill: "transparent" }, g);
+    txt(g, L - 8, y + bh / 2 + 4, r.name, "lbl", { "text-anchor": "end" });
+    el("path", { d: `M${L},${y}h${w - q}q${q},0 ${q},${q}v${bh - 2 * q}q0,${q} ${-q},${q}h${q - w}z`, fill: "var(--in)" }, g);
+    txt(g, L + w + 7, y + bh / 2 + 4, compact(r.value), "val");
+    bindTip(g, r.name, () => r.tip);
+    if (o.click) g.addEventListener("click", () => { hideTip(); o.click(r); });
+  });
+  el("line", { x1: L, x2: L, y1: 0, y2: H, stroke: "var(--axis)" }, svg);
+  $(id).replaceChildren(svg);
+}
+
+function flow(v) {
+  const all = state.loc === "ALL", names = all ? ["Received from suppliers", "Issued to projects"] : ["Stock in", "Stock out"];
+  $("flowtitle").textContent = all ? "Is buying in step with consumption?" : `What moves through ${state.loc === "WH-01" ? "the main warehouse" : NAMES[state.loc]}?`;
+  const W = 500, H = 190, L = 40, R = 10, T = 8, B = H - 22, M = D.months, F = v.flow, colors = ["var(--in)", "var(--out)"];
+  const raw = Math.max(...F.flat()), p = 10 ** Math.floor(Math.log10(raw)), unit = [1, 2, 4, 6, 8, 10].map(k => k * p).find(k => k >= raw);
+  const sx = i => L + (W - L - R) * i / (M.length - 1), sy = n => B - (B - T) * n / unit;
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "group", "aria-label": names.join(" and ") + " by month" });
+  for (let t = 0; t <= 4; t++) {
+    const n = unit * t / 4;
+    el("line", { x1: L, x2: W - R, y1: sy(n), y2: sy(n), stroke: t ? "var(--grid)" : "var(--axis)" }, svg);
+    txt(svg, L - 6, sy(n) + 4, n ? (n / 1e6) + "M" : "0", "tick", { "text-anchor": "end" });
+  }
+  M.forEach((m, i) => { if (i % 3 === 0) txt(svg, sx(i), H - 4, month(m), "tick", { "text-anchor": i ? "middle" : "start" }); });
+  [0, 1].forEach(k => el("path", { d: F.map((r, i) => (i ? "L" : "M") + sx(i).toFixed(1) + "," + sy(r[k]).toFixed(1)).join(""), fill: "none", stroke: colors[k], "stroke-width": 2, "stroke-linejoin": "round" }, svg));
+  const cross = el("line", { y1: T, y2: B, stroke: "var(--axis)", visibility: "hidden" }, svg);
+  const dots = colors.map(c => el("circle", { r: 4.5, fill: c, stroke: "var(--surface)", "stroke-width": 2, visibility: "hidden" }, svg));
+  const hit = el("rect", { x: L, y: T, width: W - L - R, height: B - T, fill: "transparent", tabindex: 0, "aria-label": "Use the left and right arrow keys to read each month" }, svg);
+  let cur = M.length - 1;
+  const show = (i, x, y) => {
+    cur = i; cross.setAttribute("x1", sx(i)); cross.setAttribute("x2", sx(i));
+    [cross, ...dots].forEach(n => n.setAttribute("visibility", "visible"));
+    dots.forEach((d, k) => { d.setAttribute("cx", sx(i)); d.setAttribute("cy", sy(F[i][k])); });
+    showTip(x, y, month(M[i]), names.map((n, k) => [n, full(F[i][k])]));
+  };
+  const hide = () => { [cross, ...dots].forEach(n => n.setAttribute("visibility", "hidden")); hideTip(); };
+  const clamp = i => Math.max(0, Math.min(M.length - 1, i));
+  hit.addEventListener("pointermove", e => { const r = svg.getBoundingClientRect(); show(clamp(Math.round(((e.clientX - r.left) * W / r.width - L) / (W - L - R) * (M.length - 1))), e.clientX, e.clientY); });
+  hit.addEventListener("pointerleave", hide); hit.addEventListener("blur", hide);
+  hit.addEventListener("keydown", e => {
+    const step = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (!step) return;
+    e.preventDefault(); const i = clamp(cur + step), r = svg.getBoundingClientRect(); show(i, r.left + sx(i) * r.width / W, r.top);
+  });
+  $("flow").replaceChildren(h("div", { class: "key", style: "margin-bottom:6px" }, ...names.map((n, k) => h("span", {}, h("i", { class: "line", style: `background:${colors[k]}` }), n))), svg);
+}
+
+function table(cols, rows, caption) {
+  const cell = (tag, c, s) => h(tag, { class: c.n ? "n" : "nw" }, String(s));
+  const t = h("table", {}, h("thead", {}, h("tr", {}, ...cols.map(c => cell("th", c, c.h)))), h("tbody", {}, ...rows.map(r => h("tr", {}, ...cols.map(c => cell("td", c, c.f(r)))))));
+  if (caption) t.prepend(h("caption", { style: "text-align:left;padding-bottom:4px" }, caption));
+  return t;
+}
+
+function render() {
+  const v = D.views[state.loc];
+  document.querySelectorAll("#chips button").forEach(b => b.setAttribute("aria-pressed", b.dataset.k === state.loc));
+  document.querySelectorAll("#modes button").forEach(b => b.setAttribute("aria-pressed", b.dataset.k === state.mode));
+  hideTip(); paintScene(); tiles(v); actions(v); flow(v);
+  $("catsub").textContent = NAMES[state.loc];
+  hbars("cats", v.categories.map(c => ({ ...c, tip: [["Stock value", full(c.value)], ["Share", pct(100 * c.value / v.value)]] })), { W: 268, L: 138, slot: 27, aria: "Stock value by category" });
+  hbars("diffs", D.locations.map(l => { const x = D.views[l]; return { loc: l, name: NAMES[l], value: x.abs_diff, dim: state.loc !== "ALL" && state.loc !== l,
+    tip: [["Differences", full(x.abs_diff)], ["Net", full(x.net_diff)], ["Accuracy", pct(x.accuracy)], ["Lines that differ", `${x.diff_lines} of ${x.lines}`]] }; }),
+    { W: 390, L: 112, slot: 36, aria: "Count differences by location", click: r => { state.loc = state.loc === r.loc ? "ALL" : r.loc; render(); } });
+  $("idle").replaceChildren(table([{ h: "Item", f: r => r.sku }, { h: "Category", f: r => r.category }, { h: "Days idle", n: 1, f: r => r.days }, { h: "Quantity", n: 1, f: r => full(r.qty) }, { h: "Value", n: 1, f: r => full(r.value) }], v.top_idle));
+  $("tables").replaceChildren(
+    table([{ h: "Location", f: l => NAMES[l] }, { h: "Stock value", n: 1, f: l => full(D.views[l].value) }, { h: "Idle value", n: 1, f: l => full(D.views[l].idle_value) }, { h: "Accuracy", n: 1, f: l => pct(D.views[l].accuracy) },
+      { h: "Differences", n: 1, f: l => full(D.views[l].abs_diff) }, { h: "Net", n: 1, f: l => full(D.views[l].net_diff) }], [...D.locations, "ALL"], "Locations"),
+    table([{ h: "Month", f: i => month(D.months[i]) }, { h: "In", n: 1, f: i => full(v.flow[i][0]) }, { h: "Out", n: 1, f: i => full(v.flow[i][1]) }], D.months.map((_, i) => i), `Monthly flow, ${NAMES[state.loc]}`),
+    table([{ h: "Category", f: r => r.name }, { h: "Stock value", n: 1, f: r => full(r.value) }], v.categories, `Categories, ${NAMES[state.loc]}`),
+    table([{ h: "ABC class (by consumption)", f: r => r.name }, { h: "Stock value", n: 1, f: r => full(r.value) }], v.abc, `Stock by ABC class, ${NAMES[state.loc]}`));
+}
+
+$("asof").textContent = new Date(D.as_of + "T00:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+const buttons = (id, keys, name, key) => $(id).append(...keys.map(k => { const b = h("button", { type: "button", "data-k": k }, name(k)); b.addEventListener("click", () => { state[key] = k; render(); }); return b; }));
+buttons("chips", ["ALL", ...D.locations], k => NAMES[k], "loc");
+buttons("modes", Object.keys(MODES), k => MODES[k].label, "mode");
+render();
+</script>
+</body>
+</html>
