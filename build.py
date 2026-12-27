@@ -72,6 +72,8 @@ def head(lang, title, desc, slug=None, image=None, jsonld=(), preload=None):
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="/assets/css/site.css">
+<script>try{{if(localStorage.getItem("theme")==="dark")document.documentElement.dataset.theme="dark"}}catch(_){{}}</script>
+<script src="/assets/js/site.js" defer></script>
 {pre}{ld}
 </head>
 <body>
@@ -87,6 +89,7 @@ def header(lang, slug=None):
 <a class="brand" href="{home}"><span class="brand-mark" aria-hidden="true"></span>{e(PERSON['name'][lang])}</a>
 <nav aria-label="{UI['nav_label'][lang]}"><ul>{links}
 <li><a class="lang" href="{rel(other, slug)}" hreflang="{other}" lang="{other}">{UI['switch'][lang]}</a></li>
+<li><button class="theme-toggle" type="button" aria-pressed="false" data-dark="{UI['theme_dark'][lang]}" data-light="{UI['theme_light'][lang]}" aria-label="{UI['theme_dark'][lang]}" title="{UI['theme_dark'][lang]}"><span aria-hidden="true"></span></button></li>
 </ul></nav></div></header>"""
 
 
@@ -97,14 +100,25 @@ def section_head(eyebrow, title, lead=None):
 
 def contact_block(lang):
     p = PERSON
+    t = UI
+    form = f"""<form class="project-form" action="https://wa.me/{p['whatsapp_intl']}" method="get" target="_blank" data-wa="{p['whatsapp_intl']}" data-mail="{p['email']}" data-hello="{e(t['f_hello'][lang])}" data-from="{e(t['f_from'][lang])}" data-subject="{e(t['f_subject'][lang])}">
+<h3>{t['form_title'][lang]}</h3><p class="form-lead">{t['form_lead'][lang]}</p>
+<div class="f-row"><label>{t['f_name'][lang]}<input name="name" autocomplete="name" required maxlength="80"></label>
+<label>{t['f_company'][lang]}<input name="company" autocomplete="organization" maxlength="80"></label></div>
+<label>{t['f_msg'][lang]}<textarea name="text" rows="4" required maxlength="1500" placeholder="{e(t['f_msg_ph'][lang])}"></textarea></label>
+<div class="f-actions"><button class="btn" type="submit" value="wa">{t['f_wa'][lang]}</button><button class="btn ghost" type="submit" value="mail" formaction="mailto:{p['email']}">{t['f_mail'][lang]}</button></div>
+</form>"""
     return f"""<section id="contact" class="section contact"><div class="wrap contact-inner">
-<div><h2>{UI['contact_title'][lang]}</h2><p class="lead">{UI['contact_lead'][lang]}</p></div>
+<div><h2>{UI['contact_title'][lang]}</h2><p class="lead">{UI['contact_lead'][lang]}</p>
+<p class="direct-label">{t['or_direct'][lang]}</p>
 <ul class="contact-list">
 <li><a class="btn" href="https://wa.me/{p['whatsapp_intl']}" rel="noopener">{UI['whatsapp'][lang]} <span dir="ltr">{p['whatsapp_local']}</span></a></li>
 <li><a class="btn ghost" href="mailto:{p['email']}">{UI['email'][lang]} <span dir="ltr">{p['email']}</span></a></li>
 <li><a class="btn ghost" href="{p['linkedin']}" rel="noopener me">LinkedIn</a></li>
 <li><a class="btn ghost" href="{p['github']}" rel="noopener me">GitHub</a></li>
-</ul></div></section>"""
+</ul></div>
+{form}
+</div></section>"""
 
 
 def footer(lang):
@@ -155,7 +169,7 @@ def demo_button(lang, cls="btn"):
     return f'<a class="{cls}" href="{DEMO_HREF}" target="_blank" rel="noopener">{UI["open_demo"][lang]} <span aria-hidden="true">↗</span></a>'
 
 
-def card(p, lang, large=False):
+def card(p, lang, large=False, i=None):
     link = rel(lang, p["slug"])
     v = p["visual"]
     if v["kind"] == "img":
@@ -164,7 +178,8 @@ def card(p, lang, large=False):
     else:
         media = f'<div class="card-media flow-media">{flow(v, lang, compact=True)}</div>'
     demo = " " + demo_button(lang, "btn small ghost") if p.get("demo") else ""
-    return f"""<article class="card{' large' if large else ''}">
+    st = f' style="--i:{i}"' if i is not None else ""
+    return f"""<article class="card{' large' if large else ''}"{st}>
 {media}<div class="card-body">
 {badges(p, lang)}
 <h3><a href="{link}">{e(p['title'][lang])}</a></h3>
@@ -193,15 +208,14 @@ def person_ld():
 
 def home(lang):
     p, t = PERSON, UI
-    hero_p = BY_SLUG["inventory-control-tower"]
-    hv = hero_p["visual"]
-    hero_img = f"/assets/img/{hv['src']}"
+    hero_img = "/assets/img/abdullah-ahmed-cutout.webp"
+    first, _, last = p["name"][lang].partition(" ")
     problems = "".join(f"<li>{e(x[lang])}</li>" for x in p["problems"])
-    proof = "".join(f'<li><span class="proof-num">{e(a[lang])}</span><span>{e(b[lang])}</span></li>' for a, b in p["proof"])
+    proof = "".join(f'<li><span class="proof-num">{e(a[lang])}</span><span class="proof-lbl">{e(b[lang])}</span></li>' for a, b in p["proof"])
     real = [x for x in PROJECTS if x["group"] == "real"]
     practice = [x for x in PROJECTS if x["group"] == "practice"]
-    real_html = "".join(card(x, lang, large=True) for x in real)
-    practice_html = card(practice[0], lang, large=True) + '<div class="grid">' + "".join(card(x, lang) for x in practice[1:]) + "</div>"
+    real_html = '<div class="stack-cards">' + "".join(card(x, lang, True, i) for i, x in enumerate(real)) + "</div>"
+    practice_html = '<div class="stack-cards">' + "".join(card(x, lang, True, i) for i, x in enumerate(practice)) + "</div>"
     about = "".join(f"<p>{e(x[lang])}</p>" for x in p["about"])
     exp = ""
     for r, c, d, n in p["experience"]:
@@ -224,23 +238,26 @@ def home(lang):
     return head(lang, f"{p['name'][lang]} | {p['headline'][lang]}", p["meta_desc"][lang],
                 jsonld=[person_ld(), site_ld], preload=hero_img) + header(lang) + f"""
 <main id="main">
-<section class="hero"><div class="wrap hero-grid">
-<div class="hero-text">
-<p class="eyebrow">{e(p['current_role'][lang])}</p>
-<h1>{e(p['name'][lang])}<span class="role">{e(p['headline'][lang])}</span></h1>
-<p class="statement">{e(p['hero_statement'][lang])}</p>
-<p class="lead">{e(p['value_line'][lang])}</p>
-<p class="problems-label">{e(p['problems_label'][lang])}</p>
+<section class="hero"><div class="wrap hero-stage">
+<p class="eyebrow hero-eyebrow">{e(p['current_role'][lang])}</p>
+<h1 class="hero-name"><span class="n1">{e(first)}</span> <span class="n2">{e(last)}</span></h1>
+<img class="hero-photo" src="{hero_img}" width="640" height="890" alt="{e(p['photo_cut_alt'][lang])}" fetchpriority="high">
+<p class="hero-role">{e(p['headline'][lang])}</p>
+</div>
+<div class="wrap hero-under">
+<div class="hero-copy"><p class="statement">{e(p['hero_statement'][lang])}</p>
+<p class="lead">{e(p['value_line'][lang])}</p></div>
+<div class="hero-side"><p class="problems-label">{e(p['problems_label'][lang])}</p>
 <ul class="problems">{problems}</ul>
-<p class="cta"><a class="btn" href="#projects">{t['cta_projects'][lang]}</a> <a class="btn ghost" href="#contact">{t['cta_contact'][lang]}</a></p>
+<p class="cta"><a class="btn" href="#projects">{t['cta_projects'][lang]}</a> <a class="btn ghost" href="#contact">{t['cta_contact'][lang]}</a></p></div>
 </div>
-<figure class="hero-visual">
-<a href="{rel(lang, hero_p['slug'])}"><img src="{hero_img}" width="{hv['w']}" height="{hv['h']}" alt="{e(hv['alt'][lang])}" fetchpriority="high"></a>
-<figcaption><span class="badge soft">{t['synthetic'][lang]}</span> {e(t['hero_visual_caption'][lang])}</figcaption>
-</figure>
-</div>
-<div class="wrap"><ul class="proof">{proof}</ul></div>
 </section>
+
+<section class="intro"><div class="wrap">
+<p class="eyebrow">{t['intro_eyebrow'][lang]}</p>
+<p class="reveal">{e(p['intro'][lang])}</p>
+<ul class="proof">{proof}</ul>
+</div></section>
 
 <section id="projects" class="section"><div class="wrap">
 {section_head(t['projects_eyebrow'][lang], t['projects_title'][lang], t['projects_lead'][lang])}
