@@ -101,6 +101,22 @@ def section_head(eyebrow, title, lead=None):
             + (f'<p class="lead">{e(lead)}</p>' if lead else "") + "</div>")
 
 
+# Outline icons (paths from Feather Icons, MIT licence), drawn with currentColor.
+ICONS = {
+    "wa": '<path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5z"/><path d="M9.2 8.6c.3-.4.8-.4 1 0l.7 1.4c.1.3 0 .6-.2.8l-.5.5a5.5 5.5 0 0 0 2.5 2.5l.5-.5c.2-.2.5-.3.8-.2l1.4.7c.4.2.4.7 0 1-.6.6-1.4.9-2.2.7a7.3 7.3 0 0 1-4.9-4.9c-.2-.8.1-1.6.9-2z"/>',
+    "mail": '<path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><polyline points="22,6 12,13 2,6"/>',
+    "in": '<path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/>',
+    "gh": '<path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.9a3.4 3.4 0 0 0-.9-2.6c3.1-.4 6.4-1.5 6.4-7a5.4 5.4 0 0 0-1.5-3.8A5.1 5.1 0 0 0 19.9 1S18.7.7 16 2.5a13.4 13.4 0 0 0-7 0C6.3.7 5.1 1 5.1 1A5.1 5.1 0 0 0 5 4.8a5.4 5.4 0 0 0-1.5 3.8c0 5.4 3.3 6.6 6.4 7a3.4 3.4 0 0 0-.9 2.6V22"/>',
+}
+
+
+def ci(href, icon, name, sub, extra=""):
+    svg = (f'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" '
+           f'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{ICONS[icon]}</svg>')
+    return (f'<a class="ci" href="{e(href)}" {extra}><span class="ci-ico">{svg}</span>'
+            f'<span class="ci-txt"><strong>{e(name)}</strong><span dir="ltr" title="{e(sub)}">{e(sub)}</span></span></a>')
+
+
 def contact_block(lang):
     p = PERSON
     t = UI
@@ -115,10 +131,10 @@ def contact_block(lang):
 <div><h2>{UI['contact_title'][lang]}</h2><p class="lead">{UI['contact_lead'][lang]}</p>
 <p class="direct-label">{t['or_direct'][lang]}</p>
 <ul class="contact-list">
-<li><a class="btn" href="https://wa.me/{p['whatsapp_intl']}" rel="noopener">{UI['whatsapp'][lang]} <span dir="ltr">{p['whatsapp_local']}</span></a></li>
-<li><a class="btn ghost" href="mailto:{p['email']}">{UI['email'][lang]} <span dir="ltr">{p['email']}</span></a></li>
-<li><a class="btn ghost" href="{p['linkedin']}" rel="noopener me">LinkedIn</a></li>
-<li><a class="btn ghost" href="{p['github']}" rel="noopener me">GitHub</a></li>
+<li>{ci("https://wa.me/" + p['whatsapp_intl'], "wa", UI['whatsapp'][lang], p['whatsapp_local'], 'rel="noopener"')}</li>
+<li>{ci("mailto:" + p['email'], "mail", UI['email'][lang], p['email'])}</li>
+<li>{ci(p['linkedin'], "in", "LinkedIn", "abdullah-ahmed", 'rel="noopener me"')}</li>
+<li>{ci(p['github'], "gh", "GitHub", "AbdullahAhmedGTA", 'rel="noopener me"')}</li>
 </ul></div>
 {form}
 </div></section>"""
