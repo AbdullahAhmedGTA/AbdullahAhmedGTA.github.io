@@ -41,6 +41,9 @@ def head(lang, title, desc, slug=None, image=None, jsonld=(), preload=None):
     img = SITE["url"] + (image or SITE["og_image"])
     ld = "".join(f'<script type="application/ld+json">{json.dumps(j, ensure_ascii=False)}</script>' for j in jsonld)
     pre = f'<link rel="preload" as="image" href="{preload}" type="image/webp">' if preload else ""
+    gv = SITE.get("google_verify")
+    if gv and not slug:
+        pre += f'<meta name="google-site-verification" content="{e(gv)}">'
     return f"""<!DOCTYPE html>
 <html lang="{lang}" dir="{'rtl' if lang == 'ar' else 'ltr'}">
 <head>

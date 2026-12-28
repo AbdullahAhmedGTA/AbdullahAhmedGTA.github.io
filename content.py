@@ -13,6 +13,8 @@ SITE = {
     # Live demo: copied unchanged from the original project on every build
     "demo_source": r"D:\Abdullah\inventory-control-analytics\dashboard\index.html",
     "demo_path": "demo/inventory-control-tower/index.html",
+    # Google Search Console "HTML tag" token (only the content="..." value). Empty = no tag.
+    "google_verify": "",
 }
 
 PERSON = {
