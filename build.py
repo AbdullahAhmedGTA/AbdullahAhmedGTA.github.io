@@ -11,6 +11,16 @@ BY_SLUG = {p["slug"]: p for p in PROJECTS}
 DEMO_HREF = "/" + SITE["demo_path"].replace("index.html", "")
 
 
+def _ver(path):
+    """Short content hash, so browsers fetch a fresh file whenever it changes."""
+    import hashlib
+    with open(os.path.join(OUT, path), "rb") as f:
+        return hashlib.md5(f.read()).hexdigest()[:8]
+
+
+ASSET_V = {"css": _ver("assets/css/site.css"), "js": _ver("assets/js/site.js")}
+
+
 def e(x):
     return html.escape(x, quote=True)
 
@@ -74,9 +84,9 @@ def head(lang, title, desc, slug=None, image=None, jsonld=(), preload=None):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="/assets/css/site.css">
+<link rel="stylesheet" href="/assets/css/site.css?v={ASSET_V['css']}">
 <script>try{{if(localStorage.getItem("theme")==="dark")document.documentElement.dataset.theme="dark"}}catch(_){{}}</script>
-<script src="/assets/js/site.js" defer></script>
+<script src="/assets/js/site.js?v={ASSET_V['js']}" defer></script>
 {pre}{ld}
 </head>
 <body>
