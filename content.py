@@ -67,7 +67,7 @@ PERSON = {
         (T("Accountant", "محاسب"), T("High Art", "High Art"), T("Feb 2026 – May 2026", "فبراير 2026 – مايو 2026"), None),
         (T("Accountant", "محاسب"), T("Blueplan Building Contracting, Dubai", "Blueplan Building Contracting، دبي"), T("Aug 2024 – Feb 2026", "أغسطس 2024 – فبراير 2026"),
          T("Accounting, including financial statements and quarterly tax returns.", "محاسبة، بما فيها القوائم المالية والإقرارات الضريبية الربع سنوية.")),
-        (T("Accountant", "محاسب"), T("High Art", "High Art"), T("Jun 2022 – Sep 2024", "يونيو 2022 – سبتمبر 2024"), None),
+        (T("Accountant", "محاسب"), T("High Art", "High Art"), T("Jun 2022 – Jul 2024", "يونيو 2022 – يوليو 2024"), None),
         (T("Storekeeper", "أمين مخزن"), T("High Art", "High Art"), T("Aug 2018 – Dec 2022", "أغسطس 2018 – ديسمبر 2022"),
          T("Receiving materials against specifications and managing storage.", "استلام الخامات ومطابقتها على المواصفات وإدارة التخزين.")),
         (T("Freelance data analyst", "محلل بيانات فري لانس"), T("Self-employed", "عمل حر"), None,
@@ -92,7 +92,7 @@ PERSON = {
          [("Power BI", ["import-export-sales-power-bi", "employee-report-power-bi"]), ("DAX", ["import-export-sales-power-bi"]),
           ("Power Query", ["import-export-sales-power-bi"]), ("Tableau", ["employee-report-tableau"])]),
         (T("Data & analysis", "البيانات والتحليل"),
-         [("SQL", ["inventory-control-tower"]), ("Python", ["inventory-control-tower"]), ("DuckDB", ["inventory-control-tower"])]),
+         [("SQL", ["inventory-control-tower"]), ("DuckDB", ["inventory-control-tower"])]),
     ],
     # (title, problem, solution, value)
     "services": [
@@ -114,7 +114,7 @@ PERSON = {
          T("Stock, sales or HR status on one page, ready for decisions.", "حالة المخزون أو المبيعات أو الموارد البشرية في صفحة واحدة جاهزة للقرار.")),
         (T("Data analysis & business reporting", "تحليل البيانات والتقارير"),
          T("The data exists, but nobody turns it into findings.", "البيانات موجودة، بس محدش بيحوّلها لنتائج."),
-         T("Cleaning and analysis in Excel, Power BI, SQL or Python, with written findings and recommendations.", "تنظيف وتحليل بـ Excel أو Power BI أو SQL أو Python، مع نتائج وتوصيات مكتوبة."),
+         T("Cleaning and analysis in Excel, Power BI or SQL, with written findings and recommendations.", "تنظيف وتحليل بـ Excel أو Power BI أو SQL، مع نتائج وتوصيات مكتوبة."),
          T("Clear actions, not just charts.", "إجراءات واضحة، مش مجرد شارتات.")),
         (T("Spreadsheet automation & optimization", "أتمتة وتطوير الشيتات"),
          T("Hours lost every month on copy-paste reports and broken formulas.", "ساعات بتضيع كل شهر في تقارير نسخ ولصق ومعادلات بتبوظ."),
