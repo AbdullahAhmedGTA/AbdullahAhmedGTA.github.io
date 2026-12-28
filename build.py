@@ -241,7 +241,7 @@ def home(lang):
 <section class="hero"><div class="wrap hero-stage">
 <p class="eyebrow hero-eyebrow">{e(p['current_role'][lang])}</p>
 <h1 class="hero-name"><span class="n1">{e(first)}</span> <span class="n2">{e(last)}</span></h1>
-<img class="hero-photo" src="{hero_img}" width="640" height="890" alt="{e(p['photo_cut_alt'][lang])}" fetchpriority="high">
+<img class="hero-photo" src="{hero_img}" width="600" height="800" alt="{e(p['photo_alt'][lang])}" fetchpriority="high">
 <p class="hero-role">{e(p['headline'][lang])}</p>
 </div>
 <div class="wrap hero-under">

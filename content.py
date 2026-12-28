@@ -39,7 +39,6 @@ PERSON = {
     ],
     "intro": T("I started on the warehouse floor as a storekeeper in 2018, worked as an accountant in Egypt and Dubai, and came back to run the warehouse. So I see stock as both shelves and money, and I build the systems, controls and dashboards that keep the two in line.",
                "بدأت على أرض المخزن كأمين مخزن في 2018، واشتغلت محاسب في مصر ودبي، ورجعت أدير المخازن. علشان كده بشوف المخزون رفوف وفلوس في نفس الوقت، وببني الأنظمة والضوابط والداشبوردات اللي بتخلي الاتنين ماشيين مع بعض."),
-    "photo_cut_alt": T("Abdullah Ahmed, smiling, in a burgundy quarter-zip sweater", "عبدالله أحمد مبتسم، لابس سويتر نبيتي بسوستة"),
     "meta_desc": T("Abdullah Ahmed — warehouse manager and inventory & data analyst. Inventory control systems in Google Sheets and Apps Script, an interactive Inventory Control Tower, and Power BI, Tableau and Excel dashboards.",
                    "عبدالله أحمد — مدير مخازن ومحلل بيانات مخزون. أنظمة رقابة مخزون بـ Google Sheets و Apps Script، و Inventory Control Tower تفاعلي، وداشبوردات Power BI و Tableau و Excel."),
     "email": "30abdullahahmed30@gmail.com",
