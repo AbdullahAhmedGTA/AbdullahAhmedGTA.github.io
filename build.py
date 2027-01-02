@@ -180,7 +180,12 @@ def figure(p, lang, eager=False):
     v = p["visual"]
     if v["kind"] == "img":
         load = 'fetchpriority="high"' if eager else 'loading="lazy" decoding="async"'
-        return f"""<figure class="shot"><div class="shot-frame"><img src="/assets/img/{v['src']}" width="{v['w']}" height="{v['h']}" alt="{e(v['alt'][lang])}" {load}></div>
+        img = f"""<img src="/assets/img/{v['src']}" width="{v['w']}" height="{v['h']}" alt="{e(v['alt'][lang])}" {load}>"""
+        cta = ""
+        if p.get("demo"):  # visitors click the picture expecting the dashboard, so it opens the live one
+            img = f'<a href="{DEMO_HREF}" target="_blank" rel="noopener" title="{UI["open_demo"][lang]}">{img}</a>'
+            cta = f'<p class="shot-cta">{demo_button(lang)}</p>'
+        return f"""<figure class="shot">{cta}<div class="shot-frame">{img}</div>
 <figcaption>{e(v['caption'][lang])}</figcaption></figure>"""
     return f'<figure class="flow-fig">{flow(v, lang)}<figcaption>{e(v["caption"][lang])}</figcaption></figure>'
 

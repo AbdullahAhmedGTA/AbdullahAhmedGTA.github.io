@@ -310,7 +310,7 @@ PROJECTS = [
             "kind": "img", "src": "inventory-control-tower.webp", "og": "inventory-control-tower-og.jpg", "w": 1440, "h": 960,
             "alt": T("Inventory Control Tower dashboard: KPI cards (stock value 68.4M, idle over 60 days 3.77M, count accuracy 92.6%, count differences 832K); an isometric map of the main warehouse and Sites A–D coloured by count accuracy (Site D 95.2% on target, Site B and Site C 89.6% to recount); an 'Act on this first' panel; stock value by category; monthly receipts vs issues; count differences by location; and the largest idle items led by CM-STL-001 at 2,243,131.",
                      "داشبورد Inventory Control Tower: كروت الأرقام (قيمة المخزون 68.4M، راكد أكتر من 60 يوم 3.77M، دقة الجرد 92.6%، فروقات الجرد 832K)؛ خريطة للمخزن الرئيسي والمواقع A–D ملوّنة حسب دقة الجرد (الموقع D بنسبة 95.2% في الهدف، والموقعين B و C بنسبة 89.6% محتاجين جرد تاني)؛ لوحة 'ابدأ بده'؛ قيمة المخزون حسب الفئة؛ الوارد مقابل المنصرف شهريًا؛ فروقات الجرد حسب الموقع؛ وأكبر الأصناف الراكدة وأولها CM-STL-001 بقيمة 2,243,131."),
-            "caption": T("Screenshot of the dashboard with all locations selected. The live version further down is interactive.", "صورة الداشبورد وكل المواقع مختارة. النسخة التفاعلية تحت في الصفحة."),
+            "caption": T("This is a picture. Click it to open the live dashboard, then pick any location to see its numbers.", "دي صورة. دوس عليها تفتح الداشبورد التفاعلي، واختار أي موقع تشوف أرقامه."),
         },
         "headings": {"problem": T("Business context", "السياق"), "approach": T("Analytical approach", "منهجية التحليل"),
                      "findings": T("Key insights", "أهم الاستنتاجات"), "stack": T("Technologies used", "التقنيات المستخدمة")},
